@@ -21,3 +21,4 @@
 | `node tests/api.mjs <address> samples/test_image.png` | The whole server; the first lines of the file say how to start it |
 | `node tests/chat.mjs <address> [photo]` | The chat |
 | `node tests/voice.mjs <address> video.mp4 out.mp4 "words"` | A Telugu voice-over |
+| `node tests/talk.mjs <address> photo.png out.mp4 "words"` | A talking photo |

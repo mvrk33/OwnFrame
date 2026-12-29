@@ -15,6 +15,8 @@ OwnFrame contains no models. `get-models.bat` and `get-voice.bat` download them 
 | Restore a photo | [SeedVR2](https://huggingface.co/ByteDance-Seed/SeedVR2-3B), by ByteDance | Apache 2.0 |
 | Chat, Turn into Telugu | [Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B-it), by Google | Apache 2.0 |
 | Telugu voices | [Maya 2 Native](https://huggingface.co/maya-research/maya2-native), by Maya Research | Apache 2.0 |
+| Talking photo | [InfiniteTalk](https://huggingface.co/MeiGen-AI/InfiniteTalk), by MeiGen, on [Wan 2.1](https://huggingface.co/Wan-AI/Wan2.1-I2V-14B-480P), by Alibaba | Apache 2.0 |
+| Talking photo: quick steps and listening to speech | An add-on and a speech model from [Kijai's collection](https://huggingface.co/Kijai) | None stated |
 | Parts of the voice | [Mimi](https://huggingface.co/kyutai/mimi), by Kyutai, and [ECAPA-TDNN](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb), by SpeechBrain | CC BY 4.0; Apache 2.0 |
 
 ## FLUX.3 Klein

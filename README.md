@@ -18,6 +18,7 @@ It is a phone-friendly dashboard for ComfyUI. The dashboard runs in Docker; Comf
 | **Edit a photo** with plain words, even using something from a second photo | ![A cabin from a second photo placed behind a runner](docs/second-photo.webp) |
 | **Restore a photo** that is blurry, pixelated or old | ![A blurry portrait and its restored version](docs/restore.webp) |
 | **Bring a photo to life:** blinks, a smile, or a runner who keeps running | ![A portrait that slowly starts to smile](docs/bring-to-life.webp) |
+| **Make a photo talk** in Telugu, with one of 11 voices | ![A portrait whose lips follow the words](docs/talking.webp) |
 | **Edit a video** with plain words | ![A lake video turned into a snowy evening](docs/edit-video.webp) |
 
 It also makes pictures from words, turns photos into videos, extends and enhances videos, adds Telugu voice-overs, and has a chat for ideas and prompts.
@@ -31,7 +32,7 @@ These are real results from an 8 GB laptop graphics card, only cropped and scale
 Your phone only shows the pages; your computer does the work. Every request is checked, waits in one line, and gets the graphics card to itself, because the models do not fit on it together.
 
 ## Install on a new computer
-You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 190 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
+You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 210 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
 
 ```
 git clone https://github.com/mvrk33/OwnFrame.git; cd OwnFrame; .\install.bat
@@ -77,6 +78,16 @@ Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. O
 Double-click `get-voice.bat` once. It sets up Maya 2, a free and open voice model, in Ubuntu (WSL), about 8 GB. After that `start-ownframe.bat` starts it too.
 
 Type in English, Telugu or Tinglish. **Turn into Telugu** shows the Telugu words first, so you can correct them; without it, the app does that step by itself. Choose a voice, five women or six men, and a mood. The moods are the makers' own and work best effort. When the speech is longer than the video, the last picture stays until it is finished. The voice needs nearly the whole graphics card, so it is loaded only while it speaks.
+
+## Talking photo
+Someone in a photo says your words in Telugu, for up to 12 seconds. It needs the voice (see above) and about 23 GB of models from `get-models.bat`.
+
+![The six steps from your words to a talking photo](docs/talking-photo.svg)
+
+- A clear face that looks at the camera works best. Faces that are small, turned away or covered do not work well.
+- On an 8 GB card, 3 seconds of speech takes about 4 minutes on *Fast* and 8 on *Best*. Every 3 seconds more is another round.
+- **Only use photos of people who agreed, or who are not real.** The app asks you to confirm this each time. People speak with one of the built-in voices, never with a copy of their own.
+- A small star badge in the corner marks the video as AI-made. The picture is `lib/ai-label.svg`. When you post it, also use the AI label of that site.
 
 ## Chat
 Ask Pip for ideas, captions, prompts or words to speak, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.

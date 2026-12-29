@@ -2,12 +2,15 @@
 
 GET  /health     {"loaded": bool}
 POST /voiceover  form: spec (JSON: text, voice, mood, seed, keepSound) and video -> the new video
+POST /speak      JSON: text, voice, mood, seed -> the speech as wav, with a second of silence at the end
 POST /unload     closes Maya, which frees the graphics card
 """
 import asyncio
+import io
 import json
 import multiprocessing as mp
 import time
+import wave
 
 from aiohttp import web
 
@@ -52,18 +55,40 @@ def speak(spec):
     return answer
 
 
-async def voiceover(request):
-    form = await request.post()
-    spec, video = json.loads(form['spec']), form['video'].file.read()
+async def spoken(spec):
+    """The speech, or an answer that says what went wrong."""
     async with lock:
         try:
-            speech = await asyncio.to_thread(speak, spec)
+            return await asyncio.to_thread(speak, spec)
         except (RuntimeError, EOFError, OSError) as e:
             unload()
             print('[voice]', e, flush=True)
             return web.json_response({'error': 'out of memory' if 'memory' in str(e) else 'voice'}, status=500)
         finally:
             state['used'] = time.time()
+
+
+async def only_speech(request):
+    speech = await spoken(await request.json())
+    if isinstance(speech, web.Response):
+        return speech
+    with wave.open(io.BytesIO(speech)) as r:
+        rate, sound = r.getframerate(), r.readframes(r.getnframes())
+    out = io.BytesIO()
+    with wave.open(out, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(sound + bytes(rate * 2))
+    return web.Response(body=out.getvalue(), content_type='audio/wav')
+
+
+async def voiceover(request):
+    form = await request.post()
+    spec, video = json.loads(form['spec']), form['video'].file.read()
+    speech = await spoken(spec)
+    if isinstance(speech, web.Response):
+        return speech
     try:
         made = await asyncio.to_thread(dub, video, speech, bool(spec.get('keepSound')))
     except Exception as e:
@@ -95,6 +120,6 @@ async def idle(app):
 
 if __name__ == '__main__':
     app = web.Application(client_max_size=200 * 1024 * 1024)
-    app.add_routes([web.get('/health', health), web.post('/voiceover', voiceover), web.post('/unload', free)])
+    app.add_routes([web.get('/health', health), web.post('/voiceover', voiceover), web.post('/speak', only_speech), web.post('/unload', free)])
     app.cleanup_ctx.append(idle)
     web.run_app(app, host='127.0.0.1', port=8189, print=None)
