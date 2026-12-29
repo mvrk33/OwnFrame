@@ -24,6 +24,12 @@ It also makes pictures from words, turns photos into videos, extends and enhance
 
 These are real results from an 8 GB laptop graphics card, only cropped and scaled down to fit here. The people in them are not real: OwnFrame made them.
 
+## How it works
+
+![How a request travels from a phone through OwnFrame to ComfyUI or the voice, and back](docs/architecture.svg)
+
+Your phone only shows the pages; your computer does the work. Every request is checked, waits in one line, and gets the graphics card to itself, because the models do not fit on it together.
+
 ## Install on a new computer
 You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 190 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
 
