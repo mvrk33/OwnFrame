@@ -2,6 +2,12 @@
   "name": "ownframe",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "start": "node --disable-warning=ExperimentalWarning server.js" }
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "version": "1.0.0",
+  "description": "Edit and create photos and videos on your own computer"
 }

@@ -129,3 +129,9 @@ Put several ComfyUI addresses in `PIP_COMFY`, separated by commas. Each one take
 Windows Firewall has two rules named "Pip Studio": one allows port 8500 from the local network on private networks, the other blocks it on public ones. Never forward the port on your router: traffic is plain HTTP.
 
 To remove the rules, run this in PowerShell as administrator: `Remove-NetFirewallRule -Name 'PipStudio-*'`
+
+## More
+- [What changed](CHANGELOG.md)
+- [Models and their licences](MODELS.md)
+- [Working on the code](CONTRIBUTING.md)
+- [Security](SECURITY.md)
