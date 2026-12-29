@@ -15,6 +15,7 @@ services:
       PIP_VOICE: "http://host.docker.internal:8189"
     volumes:
       - data:/data
+      - ./lib:/app/lib:ro
       - ./flows:/app/flows:ro
       - ./config:/app/config:ro
     read_only: true
