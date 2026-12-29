@@ -290,3 +290,5 @@ optgroup, option { background: var(--card); color: var(--ink); }
 .chat .empty .ideas { justify-content: center; flex-wrap: wrap; margin: 0; } .chat .empty .ideas button { background: var(--card); white-space: normal; }
 @media (min-width: 960px) { .list { grid-template-columns: 1fr 1fr; } .chat { min-height: calc(100dvh - 100px); } .composer { bottom: 0; } .hero { padding: 26px; } }
 .confirm { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; } .confirm input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--pink); }
+.code { position: relative; min-width: 0; border-radius: 14px; background: var(--bg); } .code pre { margin: 0; padding: 14px; padding-top: 46px; overflow-x: auto; font: .88rem/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+.code button { position: absolute; top: 2px; right: 6px; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: .88rem; color: var(--dim); }

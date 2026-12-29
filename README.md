@@ -90,7 +90,7 @@ Someone in a photo says your words in Telugu, for up to 12 seconds. It needs the
 - A small star badge in the corner marks the video as AI-made. The picture is `lib/ai-label.svg`. When you post it, also use the AI label of that site.
 
 ## Chat
-Ask Pip for ideas, captions, prompts or words to speak, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.
+Ask Pip anything: ideas, captions, prompts, words to speak, code or everyday questions, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.
 
 ## Versions, restoring and enhancing
 - **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.

@@ -28,4 +28,11 @@ export function pip(level = 1, on = false) {
 }
 
 let toastTimer;
+/** Copies text. Browsers only offer their own way on secure addresses, so the older one is used on a home network. */
+export function copy(words) {
+  const done = () => toast('Copied');
+  if (navigator.clipboard) { navigator.clipboard.writeText(words).then(done, () => toast('I could not copy that.')); return; }
+  const box = h('textarea', { value: words, readOnly: true, style: 'position:fixed;opacity:0' }); document.body.append(box); box.select();
+  if (document.execCommand('copy')) done(); else toast('I could not copy that.'); box.remove();
+}
 export function toast(msg, go) { const t = $('#toast'); t.replaceChildren(msg, ...(go ? [h('button', { onclick: () => { t.classList.remove('on'); nav(go); } }, 'View')] : [])); t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3500); }

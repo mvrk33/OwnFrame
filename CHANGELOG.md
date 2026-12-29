@@ -3,6 +3,7 @@
 ## Not released yet
 - **Talking photo:** someone in a photo says your words in Telugu.
 - Six male Telugu voices.
+- Chat helps with anything, also code, which gets its own box and a Copy button.
 - Best videos are roughly 10 to 25 percent faster.
 - Moving diagrams of how it all works.
 

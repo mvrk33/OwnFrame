@@ -1,6 +1,6 @@
 // The chat. Its messages stay in this browser; photos are only kept until the page is reloaded.
 import { api, guard } from '../api.js';
-import { $, h, pip, toast } from '../dom.js';
+import { $, copy, h, pip, toast } from '../dom.js';
 import { shrink, startWith } from '../media.js';
 import { S } from '../state.js';
 
@@ -12,21 +12,26 @@ const flow = (id) => S.flows.find((f) => f.id === id && !f.missing.length);
 
 /** Lines Pip marks as PROMPT: or SAY: get buttons that take them to a feature. */
 function lineOf(line) {
-  const m = /^[\s\d.)*•-]*(PROMPT|SAY)\**\s*:[\s*\"“]*(.+)$/i.exec(line); if (!m) return h('p', {}, line.replace(/\*\*/g, ''));
+  const m = /^[\s\d.)*•-]*(PROMPT|SAY)\**\s*:[\s*\"“]*(.+)$/i.exec(line); if (!m) return h('p', {}, line.replace(/\*\*(.+?)\*\*/g, '$1'));
   const words = m[2].replace(/\*\*|["”]$/g, '').trim(); const to = (id, label) => { const f = flow(id); return f && h('button', { onclick: () => startWith(f, [], words) }, `${f.emoji} ${label}`); };
   return h('div', { className: 'ready' }, h('p', {}, words), h('div', { className: 'chips' }, ...(m[1].toUpperCase() === 'SAY' ? [to('telugu-voice', 'Use as voice')] : [to('quick-create', 'Make this picture'), to('photo-to-video', 'Use for a video')]),
-    h('button', { onclick: () => { navigator.clipboard?.writeText(words).then(() => toast('Copied'), () => {}); }, hidden: !navigator.clipboard }, 'Copy')));
+    h('button', { onclick: () => copy(words) }, 'Copy')));
 }
-const bubble = (m) => h('div', { className: `msg ${m.me ? 'me' : 'pipsays'}` }, photos.has(m.at) && h('img', { src: photos.get(m.at), alt: 'Your photo' }), ...(m.me ? [h('p', {}, m.text)] : m.text.split('\n').filter((l) => l.trim()).map(lineOf)));
+/** An answer, with code in boxes of its own. Every second part between the ``` marks is code. */
+const answer = (text) => text.split('```').flatMap((part, i) => {
+  if (i % 2 === 0) return part.split('\n').filter((l) => l.trim()).map(lineOf);
+  const code = part.replace(/^[\w+#.-]*\n/, '').trimEnd(); return [h('div', { className: 'code' }, h('pre', {}, h('code', {}, code)), h('button', { onclick: () => copy(code) }, 'Copy'))];
+});
+const bubble = (m) => h('div', { className: `msg ${m.me ? 'me' : 'pipsays'}` }, photos.has(m.at) && h('img', { src: photos.get(m.at), alt: 'Your photo' }), ...(m.me ? [h('p', {}, m.text)] : answer(m.text)));
 
 export function chatPage() {
-  const list = h('div', { className: 'talk', role: 'log', 'aria-live': 'polite' }); const box = h('textarea', { rows: 1, maxLength: 2000, placeholder: 'Ask Pip…', 'aria-label': 'Your message' });
+  const list = h('div', { className: 'talk', role: 'log', 'aria-live': 'polite' }); const box = h('textarea', { rows: 1, maxLength: 4000, placeholder: 'Ask Pip…', 'aria-label': 'Your message' });
   const send = h('button', { className: 'round send', type: 'submit', 'aria-label': 'Send' }, '↑'); const seen = h('div', { className: 'attached', hidden: true });
   const file = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Add a photo', onchange: guard(async () => { if (file.files[0]) photo = await shrink(file.files[0]); file.value = ''; attached(); }) });
   const attached = () => { seen.hidden = !photo; if (photo) seen.replaceChildren(h('img', { src: URL.createObjectURL(photo), alt: 'Photo to send', onload: (e) => URL.revokeObjectURL(e.target.src) }), h('button', { type: 'button', 'aria-label': 'Remove the photo', onclick: () => { photo = null; attached(); } }, '✕')); };
   const show = () => {
     const all = load();
-    list.replaceChildren(...(all.length ? all.map(bubble) : [h('div', { className: 'empty' }, pip(1), h('h2', {}, 'Ask me anything'), h('p', { className: 'dim' }, 'Ideas, captions, prompts, or words for a voice-over. English, Telugu or Tinglish.'),
+    list.replaceChildren(...(all.length ? all.map(bubble) : [h('div', { className: 'empty' }, pip(1), h('h2', {}, 'Ask me anything'), h('p', { className: 'dim' }, 'Ideas, captions, prompts, code or everyday questions. English, Telugu or Tinglish.'),
       h('div', { className: 'ideas' }, IDEAS.map((i) => h('button', { onclick: () => { box.value = i; form.requestSubmit(); } }, i))))]), thinking ? h('div', { className: 'msg pipsays wait' }, pip(0.6, true), h('span', { className: 'dim' }, 'Thinking…')) : '');
     clear.hidden = !all.length; send.disabled = thinking; if (all.length) requestAnimationFrame(() => { if (list.isConnected) scrollTo(0, document.body.scrollHeight); });
   };
