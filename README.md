@@ -37,7 +37,7 @@ Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. I
 ## Versions, restoring and enhancing
 - **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.
 - **Restore a photo:** *A bit soft* enlarges and sharpens and stays close to the original. *Very pixelated* repaints missing detail first. That detail is a guess, so faces may change a little.
-- **Enhance a video:** twice as large and sharper, and slow videos (16 frames a second) become smoother. Up to 10 seconds.
+- **Enhance a video:** twice as large and sharper, and slow videos (16 frames a second) become smoother. Up to 8 seconds.
 - **Second photo:** in "Edit a photo", take an object, place or style from another photo.
 - **Saved words:** kept only in the browser that saved them, never on the server.
 
