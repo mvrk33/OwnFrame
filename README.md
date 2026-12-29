@@ -33,6 +33,17 @@ git clone https://github.com/mvrk33/OwnFrame.git; cd OwnFrame; .\install.bat
 
 It asks before it installs Docker Desktop and ComfyUI or downloads the model files, and you can run it again at any time: it only does what is still missing. `.\install.bat -Check` shows what is missing and changes nothing. Two FLUX.3 files need a free Hugging Face account; the installer says what to do. Your gallery, saved words and password do not move with the project.
 
+### More memory for videos
+Docker and the voice run in WSL, which may take half of the memory. With 32 GB or less, give it a limit: make the file `.wslconfig` in your user folder with the lines below, then run `wsl --shutdown` and start Docker Desktop again. It counts for everything that uses WSL.
+
+```
+[wsl2]
+memory=10GB
+
+[experimental]
+autoMemoryReclaim=gradual
+```
+
 ## Every day
 Double-click `start-ownframe.bat`, then open http://localhost:8500. It starts the ComfyUI engine without its window, then Docker and the dashboard. Quit Comfy Desktop first: the two cannot run together.
 
@@ -135,3 +146,6 @@ To remove the rules, run this in PowerShell as administrator: `Remove-NetFirewal
 - [Models and their licences](MODELS.md)
 - [Working on the code](CONTRIBUTING.md)
 - [Security](SECURITY.md)
+
+## Licence
+The code of OwnFrame is under the [MIT licence](LICENSE). The models it downloads are not part of it and keep their own licences, listed in [MODELS.md](MODELS.md). The photo editor, FLUX.3 Klein, is free for personal use but not open source.

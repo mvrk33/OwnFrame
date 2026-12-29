@@ -9,5 +9,6 @@
     "start": "node --disable-warning=ExperimentalWarning server.js"
   },
   "version": "1.0.0",
-  "description": "Edit and create photos and videos on your own computer"
+  "description": "Edit and create photos and videos on your own computer",
+  "license": "MIT"
 }
