@@ -32,7 +32,7 @@ In "Edit a photo", "Photo to video", "Bring a photo to life" and "Edit a video" 
 Pick a photo and choose *Natural* (blinks, breathing, small movements), *Smile* or *Keep moving* (a runner keeps running). Words are optional: a helper looks at the photo and works out the movement. Faces that are large and clear in the photo hold up best.
 
 ## Edit a video
-Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. It never uses more than 81 frames, which is under 3 seconds of a normal 30-frames-a-second phone video.
+Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. On *Faster* it uses at most 81 frames, which is under 3 seconds of a normal 30-frames-a-second phone video, and on *Sharper* at most 49. On 8 GB graphics and 32 GB memory, 2 seconds takes about 3 minutes, 3 seconds 5½, 5 seconds 7, and *Sharper* 6. Close other apps first: it needs nearly all the memory.
 
 ## Versions, restoring and enhancing
 - **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.

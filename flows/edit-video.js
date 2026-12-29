@@ -28,10 +28,10 @@ export default {
     },
     detailField,
     {
-      name: 'seconds', type: 'choice', label: 'Use the first', default: '3',
+      name: 'seconds', type: 'choice', label: 'Use the first', default: '2',
       options: [{ value: '2', label: '2 sec' }, { value: '3', label: '3 sec' }, { value: '5', label: '5 sec' }],
     },
-    { name: 'size', type: 'choice', label: 'Quality', default: 'fast', options: [{ value: 'fast', label: 'Faster' }, { value: 'sharp', label: 'Sharper' }] },
+    { name: 'size', type: 'choice', label: 'Quality', default: 'fast', options: [{ value: 'fast', label: 'Faster' }, { value: 'sharp', label: 'Sharper, 2 sec at most' }] },
     { name: 'seed', type: 'seed', label: 'Seed', advanced: true },
   ],
   build: (given, n) => {
@@ -42,8 +42,9 @@ export default {
       whole: n('LoadVideo', { file: p.video }),
       part: n('Video Slice', { video: ['whole', 0], start_time: 0, duration: Number(p.seconds), strict_duration: false }),
       parts: n('GetVideoComponents', { video: ['part', 0] }),
-      // 81 frames is the longest this model was trained on. Videos with many frames a second reach it sooner.
-      capped: n('ImageFromBatch', { image: ['parts', 0], batch_index: 0, length: 81 }),
+      // 81 frames is the longest this model was trained on. Sharper frames are larger, so fewer fit: 81 of them would take
+      // over an hour on 8 GB graphics and 32 GB memory. Videos with many frames a second reach the limit sooner.
+      capped: n('ImageFromBatch', { image: ['parts', 0], batch_index: 0, length: p.size === 'sharp' ? 49 : 81 }),
       scaled: n('ImageScaleToTotalPixels', { image: ['capped', 0], upscale_method: 'area', megapixels: p.size === 'sharp' ? 0.4 : 0.25, resolution_steps: 32 }),
       dims: n('GetImageSize', { image: ['scaled', 0] }),
       first: n('ImageFromBatch', { image: ['scaled', 0], batch_index: 0, length: 1 }),
