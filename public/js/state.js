@@ -6,10 +6,13 @@ import { refreshTile } from './pages/gallery.js';
 import { drawProgress } from './pages/item.js';
 import { changed, drawBusy, itemAt, route } from './shell.js';
 
-export const S = { flows: [], drafts: {}, jobs: new Map(), filter: 'all', online: true, maxFiles: 20, uploadMB: 60, picked: null, shown: 24, loaded: false, events: null };
+export const S = { flows: [], drafts: {}, jobs: new Map(), filter: 'all', online: true, maxFiles: 20, uploadMB: 60, picked: null, start: null, group: 'image', shown: 24, loaded: false, events: null };
 export const isMedia = (f) => f.type === 'image' || f.type === 'video';
 export const listOf = (v) => [v ?? []].flat(); // a field that takes many files holds one file or a list
 export const isActive = (j) => j.status === 'queued' || j.status === 'running';
+/** Features are grouped by what they start from, which their first photo or video field tells. */
+export const GROUPS = { image: { name: 'Photo' }, video: { name: 'Video' }, words: { name: 'Words' } };
+export const groupOf = (f) => f.fields.find(isMedia)?.type ?? 'words';
 export const flowOf = (id) => S.flows.find((f) => f.id === id);
 
 // Pictures come out of the browser's own storage as short-lived addresses.

@@ -1,4 +1,4 @@
-// Pip Studio: a small dashboard in front of ComfyUI. Needs Node 24+, no packages.
+// OwnFrame: a small dashboard in front of ComfyUI. Needs Node 24+, no packages.
 // History lives in each visitor's browser. The server holds a job's photo, words and result
 // only until that browser says it has saved them (or for keepHours, if it never does).
 import http from 'node:http';
@@ -34,6 +34,6 @@ const server = http.createServer(async (req, res) => {
 loadRules(settings.rules);
 startTidying();
 server.listen(settings.port, settings.host, () => {
-  console.log(`Pip Studio is ready at http://${settings.host === '0.0.0.0' ? 'localhost' : settings.host}:${settings.port}`);
+  console.log(`OwnFrame is ready at http://${settings.host === '0.0.0.0' ? 'localhost' : settings.host}:${settings.port}`);
   startWorkers();
 });

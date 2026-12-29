@@ -15,7 +15,7 @@ export default {
   fields: [
     { name: 'image', type: 'image', label: 'Your photo', required: true, many: true },
     {
-      name: 'mode', type: 'choice', label: 'How damaged is it?', default: 'true',
+      name: 'mode', type: 'choice', main: true, label: 'How damaged is it?', default: 'true',
       options: [{ value: 'true', label: 'A bit soft' }, { value: 'rebuild', label: 'Very pixelated' }],
     },
     { name: 'prompt', type: 'text', label: 'Anything to know? (optional, for very pixelated photos)', max: 500, placeholder: 'It is my grandfather in his garden. The shirt is striped.', ideas: ['Add natural color', 'Remove the scratches'] },

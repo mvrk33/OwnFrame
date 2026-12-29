@@ -24,7 +24,7 @@ export default {
   fields: [
     { name: 'image', type: 'image', label: 'Your photo', required: true, many: true },
     {
-      name: 'mood', type: 'choice', label: 'What should happen?', default: 'auto',
+      name: 'mood', type: 'choice', main: true, label: 'What should happen?', default: 'auto',
       options: [{ value: 'auto', label: 'Natural' }, { value: 'smile', label: 'Smile' }, { value: 'action', label: 'Keep moving' }],
     },
     {

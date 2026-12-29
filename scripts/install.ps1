@@ -1,4 +1,4 @@
-# Sets up Pip Studio on a new computer. Safe to run again: it only does what is still missing. -Check changes nothing.
+# Sets up OwnFrame on a new computer. Safe to run again: it only does what is still missing. -Check changes nothing.
 param([switch]$Check)
 . (Join-Path $PSScriptRoot 'paths.ps1')
 $waiting = $false
@@ -13,7 +13,7 @@ function Install-App($name, $id, $here) {
 
 Write-Host "`n  [1/4] Graphics card"
 $gpu = try { (& nvidia-smi --query-gpu=name,memory.total --format=csv,noheader) 2>$null } catch { $null }
-if ($gpu) { Write-Host "        $gpu" } else { Write-Host '        No NVIDIA card was found. Pip Studio needs one with at least 8 GB.' }
+if ($gpu) { Write-Host "        $gpu" } else { Write-Host '        No NVIDIA card was found. OwnFrame needs one with at least 8 GB.' }
 
 Write-Host "`n  [2/4] Programs"
 Install-App 'Docker Desktop' 'Docker.DockerDesktop' { [bool](Get-Command docker -ErrorAction SilentlyContinue) }
@@ -30,9 +30,9 @@ if ($waiting) {
 Write-Host "`n  [3/4] Settings"
 if (Test-Path $envFile) { Write-Host '        .env is here.' }
 elseif ($Check) { Write-Host '        .env is MISSING. It will be made from .env.example.' }
-else { Copy-Item "$envFile.example" $envFile; Write-Host '        Made .env. Only this computer can open Pip Studio until you change PIP_BIND in it.' }
+else { Copy-Item "$envFile.example" $envFile; Write-Host '        Made .env. Only this computer can open OwnFrame until you change PIP_BIND in it.' }
 
 Write-Host "`n  [4/4] Model files"
 & (Join-Path $PSScriptRoot 'get-models.ps1') -List:$Check
 if ($Check) { exit 0 }
-Write-Host "`n  DONE. Starting Pip Studio. Next time, use start-pip-studio.bat."
+Write-Host "`n  DONE. Starting OwnFrame. Next time, use start-ownframe.bat."

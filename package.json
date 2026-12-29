@@ -1,5 +1,5 @@
 {
-  "name": "pip-studio",
+  "name": "ownframe",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },

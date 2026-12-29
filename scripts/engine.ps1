@@ -5,7 +5,18 @@ $logs = Join-Path $root 'logs'; New-Item -ItemType Directory -Force $logs | Out-
 $pidFile = Join-Path $logs 'engine.pid'
 function Test-Engine { try { $null = Invoke-RestMethod 'http://127.0.0.1:8188/queue' -TimeoutSec 3; $true } catch { $false } }
 
+# The Telugu voice runs in Ubuntu. Without it, everything else still works.
+function Test-Voice { try { $null = Invoke-RestMethod 'http://127.0.0.1:8189/health' -TimeoutSec 2; $true } catch { $false } }
+function Start-Voice {
+  if (Test-Voice) { return }
+  $ready = (& wsl.exe -d Ubuntu -- bash -c 'test -f ~/pip-voice/ready && echo yes' 2>$null) -match 'yes'
+  if (-not $ready) { return }
+  $run = & wsl.exe -d Ubuntu -- wslpath -a ($root.Replace('\', '/') + '/voice/run.sh')
+  Start-Process wsl.exe -ArgumentList ('-d Ubuntu -- bash "{0}"' -f $run) -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logs 'voice.log') -RedirectStandardError (Join-Path $logs 'voice-errors.log')
+}
+
 if ($Do -eq 'start') {
+  Start-Voice
   if (Test-Engine) { Write-Host '       The engine is already running.'; exit 0 }
   if (-not (Test-Path $py)) { Write-Host "       PROBLEM: ComfyUI was not found in $app"; exit 1 }
   $yaml = Join-Path $logs 'model-folders.yaml'
@@ -25,6 +36,7 @@ if ($Do -eq 'start') {
   exit 1
 }
 
+& wsl.exe -d Ubuntu -- pkill -f 'pip-voice/venv/bin/python server.py' 2>$null
 # stop: only the engine started by the start file, never Comfy Desktop
 $id = Get-Content $pidFile -ErrorAction SilentlyContinue
 $proc = if ($id) { Get-CimInstance Win32_Process -Filter "ProcessId=$id" -ErrorAction SilentlyContinue }

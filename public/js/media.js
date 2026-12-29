@@ -1,7 +1,7 @@
 // Choosing photos and videos, and checking them before they are sent.
 import { h, pip, toast } from './dom.js';
-import { link } from './shell.js';
-import { listOf, S } from './state.js';
+import { link, makeAt, nav } from './shell.js';
+import { isMedia, listOf, S } from './state.js';
 
 /** Picks a photo or a video, or several of them when the field allows it. */
 export function pickField(x, d, id, btn, f) {
@@ -71,4 +71,11 @@ export async function shrink(file) {
     if (!blob) throw new Error('That photo is too big for this phone to prepare.');
     return blob;
   } finally { URL.revokeObjectURL(url); }
+}
+/** Opens a feature with these files and words already filled in. */
+export function startWith(f, files = [], words = null) {
+  const x = files.length && f.fields.find((y) => isMedia(y)); const d = Object.fromEntries(f.fields.map((y) => [y.name, y.default ?? null]));
+  if (x) d[x.name] = files.length > 1 && x.many ? files : files[0];
+  if (words && 'prompt' in d) d.prompt = words.slice(0, f.fields.find((y) => y.name === 'prompt').max ?? 1000);
+  S.drafts[f.id] = d; nav(makeAt(f));
 }

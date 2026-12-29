@@ -1,4 +1,4 @@
-# Pip Studio runs in Docker. ComfyUI keeps running on Windows, where the GPU works.
+# OwnFrame runs in Docker. ComfyUI keeps running on Windows, where the GPU works.
 # PIP_BIND decides who can open it: 127.0.0.1 = this laptop only.
 name: pip-studio
 services:
@@ -12,6 +12,7 @@ services:
     environment:
       PIP_BIND: "${PIP_BIND:-127.0.0.1}"
       PIP_COMFY: "http://host.docker.internal:8188"
+      PIP_VOICE: "http://host.docker.internal:8189"
     volumes:
       - data:/data
       - ./flows:/app/flows:ro

@@ -22,7 +22,7 @@ export default {
     },
     detailField,
     {
-      name: 'shape', type: 'choice', label: 'Shape', default: 'square',
+      name: 'shape', type: 'choice', main: true, label: 'Shape', default: 'square',
       options: [{ value: 'square', label: 'Square' }, { value: 'portrait', label: 'Tall' }, { value: 'landscape', label: 'Wide' }],
     },
     {

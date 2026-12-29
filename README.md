@@ -1,20 +1,22 @@
-# Pip Studio
+# OwnFrame
 
-A phone-friendly dashboard for ComfyUI. The dashboard runs in Docker; ComfyUI runs on Windows, where the GPU works.
+Edit and create photos and videos on your own computer, from any phone or laptop on your network. Nothing is sent to a cloud: every model is free, open and runs on this machine.
+
+It is a phone-friendly dashboard for ComfyUI. The dashboard runs in Docker; ComfyUI runs on Windows, where the GPU works.
 
 ## Install on a new computer
-You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 170 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
+You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 190 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
 
 ```
-git clone https://github.com/mvrk33/PIP-Studio.git; cd PIP-Studio; .\install.bat
+git clone https://github.com/mvrk33/OwnFrame.git; cd OwnFrame; .\install.bat
 ```
 
 It asks before it installs Docker Desktop and ComfyUI or downloads the model files, and you can run it again at any time: it only does what is still missing. `.\install.bat -Check` shows what is missing and changes nothing. Two FLUX.3 files need a free Hugging Face account; the installer says what to do. Your gallery, saved words and password do not move with the project.
 
 ## Every day
-Double-click `start-pip-studio.bat`, then open http://localhost:8500. It starts the ComfyUI engine without its window, then Docker and the dashboard. Quit Comfy Desktop first: the two cannot run together.
+Double-click `start-ownframe.bat`, then open http://localhost:8500. It starts the ComfyUI engine without its window, then Docker and the dashboard. Quit Comfy Desktop first: the two cannot run together.
 
-Double-click `stop-pip-studio.bat` to turn everything off and free the memory. Engine messages are in the `logs` folder.
+Double-click `stop-ownframe.bat` to turn everything off and free the memory. Engine messages are in the `logs` folder.
 
 The container starts again by itself whenever Docker Desktop starts.
 
@@ -34,6 +36,14 @@ Pick a photo and choose *Natural* (blinks, breathing, small movements), *Smile* 
 ## Edit a video
 Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. On *Faster* it uses at most 81 frames, which is under 3 seconds of a normal 30-frames-a-second phone video, and on *Sharper* at most 49. On 8 GB graphics and 32 GB memory, 2 seconds takes about 3 minutes, 3 seconds 5½, 5 seconds 7, and *Sharper* 6. Close other apps first: it needs nearly all the memory.
 
+## Telugu voice-over
+Double-click `get-voice.bat` once. It sets up Maya 2, a free and open voice model, in Ubuntu (WSL), about 8 GB. After that `start-ownframe.bat` starts it too.
+
+Type in English, Telugu or Tinglish. **Turn into Telugu** shows the Telugu words first, so you can correct them; without it, the app does that step by itself. Choose one of five voices and a mood. The moods are the makers' own and work best effort. When the speech is longer than the video, the last picture stays until it is finished. The voice needs nearly the whole graphics card, so it is loaded only while it speaks.
+
+## Chat
+Ask Pip for ideas, captions, prompts or words to speak, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.
+
 ## Versions, restoring and enhancing
 - **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.
 - **Restore a photo:** *A bit soft* enlarges and sharpens and stays close to the original. *Very pixelated* repaints missing detail first. That detail is a guess, so faces may change a little.
@@ -51,6 +61,7 @@ Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. O
 Copy a file in `flows/`, change it, then run `docker compose restart`. Nothing else needs to change: the form, queue, progress, gallery and download all come from that file.
 
 - `fields`: what people fill in. Types: `image`, `video` (from the gallery, or also from the device with `pick: true`), `text`, `choice`, `seed`. `many: true` on an `image` or a `pick` video allows several files at once.
+- A feature is listed under Photo, Video or Words by its first `image` or `video` field. Choices are under *Options* unless they have `main: true`, or `menu: true` for a dropdown.
 - `needs`: model files that must be installed, written as `need('name', ...)` with the short names from `config/models.json`; `model('name')` gives the file name. If one is missing, the feature says so and stays off.
 - `reuse`: optional button text, such as "Edit it", shown on finished pictures to send them to this feature.
 - `build(p, n)`: returns the ComfyUI workflow. `p` holds the answers and `n(type, inputs)` makes a node. ComfyUI's *Export (API)* shows the nodes and inputs of an existing workflow.
@@ -75,7 +86,8 @@ A mistake in `settings.json` or `models.json` stops the start and says which lin
 
 ## Where the code is
 - `flows/`: one file per feature. `lib/wan.js` and `lib/detail.js` hold what several features share.
-- `server.js` starts everything. In `lib/`: `api.js` answers the browser, `queue.js` runs the jobs, `comfy.js` talks to ComfyUI, `auth.js` is sign-in, `uploads.js` and `params.js` check what comes in, `config.js` reads the settings.
+- `server.js` starts everything. In `lib/`: `api.js` answers the browser, `queue.js` runs the jobs, `comfy.js` talks to ComfyUI, `voice.js` talks to the voice, `chat.js` prepares the chat, `auth.js` is sign-in, `uploads.js` and `params.js` check what comes in, `config.js` reads the settings.
+- `voice/`: the voice service, which runs in Ubuntu.
 - `public/js/`: the browser part, with one file per page in `pages/`.
 - `tests/`: `node tests/safety.mjs` needs nothing; the others need ComfyUI running.
 

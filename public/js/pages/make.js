@@ -14,8 +14,11 @@ export function makePage(f) {
   const many = f.fields.find((x) => x.many); const btn = h('button', { className: 'go' });
   // Anything that needs time holds the button, so two things ending in any order cannot leave it stuck.
   let held = f.missing.length ? 1 : 0; btn.hold = (on) => { held += on ? 1 : -1; btn.disabled = held > 0; }; btn.disabled = held > 0;
-  const several = f.fields.some((x) => x.type === 'seed'); // features with chance in them can make several versions
-  btn.label = () => { const n = Math.max(1, many ? listOf(d[many.name]).length : 1) * (d.versions ?? 1); btn.textContent = n > 1 ? `${f.action} (${n})` : f.action; }; btn.label();
+  let sum; const several = f.fields.some((x) => x.type === 'seed'); // features with chance in them can make several versions
+  btn.label = () => { const n = Math.max(1, many ? listOf(d[many.name]).length : 1) * (d.versions ?? 1); btn.textContent = n > 1 ? `${f.action} (${n})` : f.action; sum?.(); };
+  // The form shows what every request needs. The rest waits under Options, which says what is chosen now.
+  const main = f.fields.filter((x) => !x.advanced && (x.type !== 'choice' || x.menu || x.main)); const extras = f.fields.filter((x) => !x.advanced && !main.includes(x)); const now = h('span', { className: 'small dim' });
+  sum = () => { now.textContent = [...extras.map((x) => { const o = x.options.find((y) => y.value === d[x.name]); return x.brief ? `${x.brief} ${o?.label.toLowerCase()}` : o?.label; }), several && d.versions > 1 && `${d.versions} versions`].filter(Boolean).join(' · '); };
   const form = h('form', {
     className: 'form', noValidate: true,
     onsubmit: async (e) => {
@@ -43,12 +46,11 @@ export function makePage(f) {
     },
   }, h('div', { className: 'panel' }, h('p', { className: 'dim' }, f.tagline),
     !S.online && h('p', { className: 'note' }, 'ComfyUI is not open on the laptop. This will wait in line until it is.'),
-    f.missing.length > 0 && h('p', { className: 'note' }, `This needs ${f.missing.length} model file${f.missing.length > 1 ? 's' : ''} that ${f.missing.length > 1 ? 'are' : 'is'} not installed yet. On the laptop, double-click get-models.bat in the Pip Studio folder.`),
-    f.fields.filter((x) => !x.advanced).map((x) => field(x, d, btn, f)),
-    several && field({ name: 'versions', type: 'choice', label: 'How many versions?', options: [1, 2, 4].map((v) => ({ value: v, label: String(v) })) }, d, btn),
-    f.fields.some((x) => x.advanced) && h('details', {}, h('summary', {}, 'More options'), f.fields.filter((x) => x.advanced).map((x) => field(x, d, btn)))),
+    f.missing.length > 0 && h('p', { className: 'note' }, f.missing.includes('voice') ? 'The voice is not running. On the laptop, double-click get-voice.bat in the OwnFrame folder once, then start-ownframe.bat.' : `This needs ${f.missing.length} model file${f.missing.length > 1 ? 's' : ''} that ${f.missing.length > 1 ? 'are' : 'is'} not installed yet. On the laptop, double-click get-models.bat in the OwnFrame folder.`),
+    main.map((x) => field(x, d, btn, f)),
+    (extras.length > 0 || several) && h('details', { className: 'options' }, h('summary', {}, h('span', { className: 'grow' }, 'Options'), now), extras.map((x) => field(x, d, btn, f)), several && field({ name: 'versions', type: 'choice', label: 'How many versions?', options: [1, 2, 4].map((v) => ({ value: v, label: String(v) })) }, d, btn), f.fields.filter((x) => x.advanced).map((x) => field(x, d, btn)))),
   h('div', { className: 'dock' }, err, btn));
-  form.redo = () => form.querySelectorAll('.drop').forEach((x) => x.redo?.());
+  btn.label(); form.redo = () => form.querySelectorAll('.drop').forEach((x) => x.redo?.());
   return h('div', { className: 'duo' }, form, latest(f));
 }
 export function latest(f) {
@@ -58,6 +60,9 @@ export function latest(f) {
 
 function field(x, d, btn, f) {
   const id = `f-${x.name}`;
+  if (x.type === 'choice' && x.menu) {
+    return h('div', { className: 'field' }, h('label', { htmlFor: id }, x.label), h('select', { id, onchange: (e) => { d[x.name] = e.target.value; } }, x.options.map((o) => h('option', { value: o.value, selected: d[x.name] === o.value }, o.label))));
+  }
   if (x.type === 'choice') {
     return h('fieldset', { className: 'field' }, h('legend', {}, x.label), h('div', { className: 'choices' }, x.options.map((o) => h('label', {},
       h('input', { type: 'radio', name: id, checked: d[x.name] === o.value, onchange: () => { d[x.name] = o.value; btn.label(); } }), h('span', {}, o.label)))));

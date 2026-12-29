@@ -1,0 +1,10 @@
+// Makes one Telugu voice-over through a running dashboard: node tests/voice.mjs http://127.0.0.1:8595 video.mp4 out.mp4 "words" [voice] [mood]
+// The dashboard needs an empty data folder, or the password in PIP_TEST_PASSWORD. The voice service must be running.
+import fs from 'node:fs';
+const [, , B, src, out, prompt, voice = 'Ahana', mood = ''] = process.argv; const password = process.env.PIP_TEST_PASSWORD ?? 'test-pass-123'; let cookie = '';
+const call = async (p, d, raw) => { const r = await fetch(B + p, { method: d || raw ? 'POST' : 'GET', headers: { cookie, host: new URL(B).host }, body: raw ?? (d && JSON.stringify(d)) }); const c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0]; const b = Buffer.from(await r.arrayBuffer()); let j; try { j = JSON.parse(b); } catch { /* a file */ } return { s: r.status, j, b }; };
+const { state } = (await call('/api/hello')).j; await call(state === 'setup' ? '/api/setup' : '/api/login', { password });
+const f = (await call('/api/flows')).j.flows.find((x) => x.id === 'telugu-voice'); console.log('missing:', f.missing.join() || 'nothing');
+const video = (await call('/api/uploads', null, fs.readFileSync(src))).j.id; const made = await call('/api/jobs', { flow: 'telugu-voice', params: { video, prompt, voice, mood } }); if (made.s !== 201) { console.log('REFUSED', made.s, made.j.error); process.exit(1); }
+let j; let said = ''; const t = Date.now(); do { await new Promise((r) => { setTimeout(r, 400); }); j = (await call(`/api/jobs/${made.j.job.id}`)).j.job; if (j.stage && j.stage !== said) { said = j.stage; console.log(`${((Date.now() - t) / 1000).toFixed(0)}s ${said}`); } } while (['queued', 'running'].includes(j.status) && Date.now() - t < 400000);
+console.log(j.status, `${((Date.now() - t) / 1000).toFixed(0)}s`, j.error ?? '', j.params.spoken ?? ''); if (j.status === 'done') fs.writeFileSync(out, (await call(`/api/jobs/${j.id}/out/0`)).b); await call(`/api/jobs/${j.id}/collected`, {}); process.exit(j.status === 'done' ? 0 : 1);

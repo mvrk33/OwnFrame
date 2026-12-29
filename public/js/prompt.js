@@ -20,9 +20,9 @@ function improver(f, d, box) {
         const { words } = await api('improve', { method: 'POST', data: { flow: f.id, params } });
         before = was; put(words); auto('off'); undo.hidden = false;
         if (several) toast('Written from your first file. Check that it fits the others too.');
-      } finally { go.disabled = box.readOnly = false; go.textContent = '✨ Improve my words'; }
+      } finally { go.disabled = box.readOnly = false; go.textContent = `✨ ${f.helper.label}`; }
     }),
-  }, '✨ Improve my words');
+  }, `✨ ${f.helper.label}`);
   return [go, undo];
 }
 /** Saved words stay in this browser only; they are never sent anywhere until you use them. */

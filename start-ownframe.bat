@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Pip Studio - start
+title OwnFrame - start
 cd /d "%~dp0"
 echo.
 echo  [1/3] Starting the picture engine (hidden)...
@@ -39,8 +39,8 @@ goto failed
 
 :ready
 echo.
-echo  DONE. Pip Studio is running at http://localhost:8500
-echo  You can close this window. Use stop-pip-studio.bat to free up memory.
+echo  DONE. OwnFrame is running at http://localhost:8500
+echo  You can close this window. Use stop-ownframe.bat to free up memory.
 echo.
 pause
 exit /b 0

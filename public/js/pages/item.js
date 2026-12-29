@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { api, guard } from '../api.js';
 import { $, h, pip, toast } from '../dom.js';
-import { checkVideo, shrink } from '../media.js';
+import { checkVideo, shrink, startWith } from '../media.js';
 import { FILTERS, removeItem } from './gallery.js';
 import { saveWords } from '../prompt.js';
 import { back, draw, HOME, itemAt, link, makeAt, nav, ui } from '../shell.js';
@@ -10,7 +10,7 @@ import { best, fill, flowOf, isMedia, pic, S, secs, sorted, status, word } from 
 
 export const missingPage = () => h('div', { className: 'empty' }, pip(0.1), h('h2', {}, S.loaded ? 'This one is gone' : 'One moment…'), S.loaded && link('#/gallery', { className: 'go' }, 'Go to the gallery'));
 export function itemPage(j) {
-  const { id } = j; const f = flowOf(j.flow); const said = j.params.prompt && h('p', { className: 'said' }, j.params.prompt);
+  const { id } = j; const f = flowOf(j.flow); const said = j.params.prompt && h('p', { className: 'said' }, j.params.prompt, j.params.spoken && `\n\n${j.params.spoken}`);
   if (!j.mine) {
     return h('div', { className: 'form' }, h('div', { className: 'panel work' }, pip(j.progress ?? 0, true), h('div', { className: 'pct' }), h('div', { className: 'track', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i')), h('strong', { className: 'stage' }), h('span', { className: 'time small dim' }), said),
       h('div', { className: 'dock two' }, h('button', { className: 'plain', onclick: guard(async (e) => { e.target.disabled = true; e.target.textContent = 'Stopping…'; await api(`jobs/${id}/cancel`, { method: 'POST' }); }) }, 'Stop'),
@@ -67,7 +67,7 @@ export async function useIn(js, f) {
   if (js.length > S.maxFiles) toast(`Only the first ${S.maxFiles} were picked.`);
   for (const j of js.slice(0, x.many ? S.maxFiles : 1)) { const made = await store.file(`${j.id}:out0`); if (made) files.push(type === 'image' ? await shrink(made) : f.maxSide ? await checkVideo(made, f) : made); }
   if (!files.length) throw new Error('Those files are no longer here.');
-  S.drafts[f.id] = { ...Object.fromEntries(f.fields.map((y) => [y.name, y.default ?? null])), [x.name]: files.length > 1 ? files : files[0] }; nav(makeAt(f));
+  startWith(f, files);
 }
 async function again(j, f) {
   const d = Object.fromEntries(f.fields.map((x) => [x.name, j.params[x.name] ?? x.default ?? null]));

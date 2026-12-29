@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Pip Studio - rebuild and restart
+title OwnFrame - rebuild and restart
 cd /d "%~dp0"
 
 echo.
@@ -52,7 +52,7 @@ goto failed
 
 :ready
 echo.
-echo  DONE. Pip Studio is running at http://localhost:8500
+echo  DONE. OwnFrame is running at http://localhost:8500
 curl -s -m 3 -o nul http://127.0.0.1:8188/queue
 if errorlevel 1 echo  NOTE: ComfyUI is not open. Jobs will wait in line until you start it.
 echo.
