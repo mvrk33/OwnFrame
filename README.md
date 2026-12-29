@@ -70,7 +70,7 @@ Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. O
 ## Telugu voice-over
 Double-click `get-voice.bat` once. It sets up Maya 2, a free and open voice model, in Ubuntu (WSL), about 8 GB. After that `start-ownframe.bat` starts it too.
 
-Type in English, Telugu or Tinglish. **Turn into Telugu** shows the Telugu words first, so you can correct them; without it, the app does that step by itself. Choose one of five voices and a mood. The moods are the makers' own and work best effort. When the speech is longer than the video, the last picture stays until it is finished. The voice needs nearly the whole graphics card, so it is loaded only while it speaks.
+Type in English, Telugu or Tinglish. **Turn into Telugu** shows the Telugu words first, so you can correct them; without it, the app does that step by itself. Choose a voice, five women or six men, and a mood. The moods are the makers' own and work best effort. When the speech is longer than the video, the last picture stays until it is finished. The voice needs nearly the whole graphics card, so it is loaded only while it speaks.
 
 ## Chat
 Ask Pip for ideas, captions, prompts or words to speak, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.

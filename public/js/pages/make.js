@@ -58,14 +58,22 @@ export function latest(f) {
   return h('aside', { className: 'latest' }, h('h2', {}, 'Made with this'), mine.length ? grid(mine) : h('p', { className: 'dim' }, 'Nothing yet. Your results will show up here.'));
 }
 
+/** The lines of a dropdown, under headings when the options have a `group`. */
+function menu(options, picked) {
+  const line = (o) => h('option', { value: o.value, selected: picked === o.value }, o.label); const groups = [...new Set(options.map((o) => o.group))];
+  return groups.flatMap((g) => { const lines = options.filter((o) => o.group === g).map(line); return g ? h('optgroup', { label: g }, lines) : lines; });
+}
 function field(x, d, btn, f) {
   const id = `f-${x.name}`;
   if (x.type === 'choice' && x.menu) {
-    return h('div', { className: 'field' }, h('label', { htmlFor: id }, x.label), h('select', { id, onchange: (e) => { d[x.name] = e.target.value; } }, x.options.map((o) => h('option', { value: o.value, selected: d[x.name] === o.value }, o.label))));
+    return h('div', { className: 'field' }, h('label', { htmlFor: id }, x.label), h('select', { id, onchange: (e) => { d[x.name] = e.target.value; } }, menu(x.options, d[x.name])));
   }
   if (x.type === 'choice') {
     return h('fieldset', { className: 'field' }, h('legend', {}, x.label), h('div', { className: 'choices' }, x.options.map((o) => h('label', {},
       h('input', { type: 'radio', name: id, checked: d[x.name] === o.value, onchange: () => { d[x.name] = o.value; btn.label(); } }), h('span', {}, o.label)))));
+  }
+  if (x.type === 'confirm') {
+    return h('label', { className: 'confirm' }, h('input', { type: 'checkbox', id, checked: d[x.name] === true, onchange: (e) => { d[x.name] = e.target.checked; } }), h('span', {}, x.label));
   }
   if (x.type === 'seed') {
     return h('div', { className: 'field' }, h('label', { htmlFor: id }, x.label), h('input', { type: 'text', id, inputMode: 'numeric', placeholder: 'Random', value: d[x.name] ?? '', oninput: (e) => { d[x.name] = e.target.value.trim(); } }),

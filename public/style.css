@@ -251,7 +251,7 @@ a.go { display: grid; place-items: center; }
 .drop.compact.full { padding: 0; } .drop.compact.full img { max-height: 20dvh; }
 select { width: 100%; min-height: 52px; padding: 0 44px 0 15px; border-radius: 16px; border: 2px solid var(--line); font: inherit; color: inherit; appearance: none; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23889' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 14px center / 20px; }
 select:focus { border-color: var(--ink); outline: 0; }
-option { background: var(--card); color: var(--ink); }
+optgroup, option { background: var(--card); color: var(--ink); }
 
 /* ---- start from what you have ---- */
 .hero { position: relative; display: flex; align-items: center; gap: 14px; padding: 20px 18px; border-radius: 26px; background: var(--pink); color: var(--on-pop); overflow: hidden; }
@@ -289,3 +289,4 @@ option { background: var(--card); color: var(--ink); }
 .attached { position: relative; width: 84px; margin: 0 0 8px 8px; } .attached img { width: 84px; height: 84px; object-fit: cover; border-radius: 14px; display: block; } .attached button { position: absolute; top: -8px; right: -14px; width: 44px; height: 44px; font-weight: 900; text-shadow: 0 0 5px var(--card), 0 0 5px var(--card); }
 .chat .empty .ideas { justify-content: center; flex-wrap: wrap; margin: 0; } .chat .empty .ideas button { background: var(--card); white-space: normal; }
 @media (min-width: 960px) { .list { grid-template-columns: 1fr 1fr; } .chat { min-height: calc(100dvh - 100px); } .composer { bottom: 0; } .hero { padding: 26px; } }
+.confirm { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; } .confirm input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--pink); }
