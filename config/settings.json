@@ -1,0 +1,6 @@
+{
+  "help": "Change a number, save, then run: docker compose restart. filesAtOnce: unfinished jobs per person, and the most files times versions in one go. uploadMB: the largest photo or video. keepHours: how long an uncollected result waits on the server.",
+  "filesAtOnce": 20,
+  "uploadMB": 60,
+  "keepHours": 24
+}

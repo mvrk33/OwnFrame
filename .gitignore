@@ -1,0 +1,8 @@
+.env
+logs/
+data/
+node_modules/
+# Test results are large. Only the test photo is kept.
+samples/*
+!samples/test_image.png
+!samples/*.py

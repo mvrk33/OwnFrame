@@ -1,0 +1,99 @@
+# Pip Studio
+
+A phone-friendly dashboard for ComfyUI. The dashboard runs in Docker; ComfyUI runs on Windows, where the GPU works.
+
+## Install on a new computer
+You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 170 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
+
+```
+git clone https://github.com/mvrk33/PIP-Studio.git; cd PIP-Studio; .\install.bat
+```
+
+It asks before it installs Docker Desktop and ComfyUI or downloads the model files, and you can run it again at any time: it only does what is still missing. `.\install.bat -Check` shows what is missing and changes nothing. Two FLUX.3 files need a free Hugging Face account; the installer says what to do. Your gallery, saved words and password do not move with the project.
+
+## Every day
+Double-click `start-pip-studio.bat`, then open http://localhost:8500. It starts the ComfyUI engine without its window, then Docker and the dashboard. Quit Comfy Desktop first: the two cannot run together.
+
+Double-click `stop-pip-studio.bat` to turn everything off and free the memory. Engine messages are in the `logs` folder.
+
+The container starts again by itself whenever Docker Desktop starts.
+
+| Do this | Command (in this folder) |
+|---|---|
+| Start, or apply changes | Double-click `rebuild-restart.bat`, or run `docker compose up -d --build` |
+| Stop | `docker compose stop` |
+| See messages | `docker compose logs --tail 50` |
+| Forget the password | Set `PIP_BIND=127.0.0.1` in `.env`, run `docker compose down -v` and `docker compose up -d`, choose a new one at http://localhost:8500, then set `PIP_BIND` back and run `docker compose up -d` |
+
+## Many photos or videos at once
+In "Edit a photo", "Photo to video", "Bring a photo to life" and "Edit a video" you can pick up to 20 files together. Each one becomes its own job with the same words and choices, and they run one after another. **Stop all** is on the home page while more than one is waiting. To change the limit, edit `filesAtOnce` in `config/settings.json`.
+
+## Bring a photo to life
+Pick a photo and choose *Natural* (blinks, breathing, small movements), *Smile* or *Keep moving* (a runner keeps running). Words are optional: a helper looks at the photo and works out the movement. Faces that are large and clear in the photo hold up best.
+
+## Edit a video
+Takes MP4 videos up to 60 MB and 1080p, and edits the first 2, 3 or 5 seconds. It never uses more than 81 frames, which is under 3 seconds of a normal 30-frames-a-second phone video.
+
+## Versions, restoring and enhancing
+- **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.
+- **Restore a photo:** *A bit soft* enlarges and sharpens and stays close to the original. *Very pixelated* repaints missing detail first. That detail is a guess, so faces may change a little.
+- **Enhance a video:** twice as large and sharper, and slow videos (16 frames a second) become smoother. Up to 10 seconds.
+- **Second photo:** in "Edit a photo", take an object, place or style from another photo.
+- **Saved words:** kept only in the browser that saved them, never on the server.
+
+## Where things are kept
+- **Gallery and history:** only in each visitor's browser. Clearing browser data deletes them, and they do not move between devices.
+- **People stay apart:** each browser gets its own private ID when it signs in. The network address is never used to tell people apart, so two browsers behind the same address cannot see each other's things. Two people sharing one browser do share its gallery.
+- **Server:** a photo, its words and its result stay only until that browser has saved them, or 24 hours if it never comes back (`keepHours`). The job is also removed from ComfyUI's history list. ComfyUI keeps the latest input photo and video, its temporary pictures until it restarts, and every finished video in its `output/pip-studio` folder.
+- **Usage log:** time, a random device number, the feature, the outcome and how long it took. No words or pictures. Deleted after 90 days.
+
+## Add a feature (such as video)
+Copy a file in `flows/`, change it, then run `docker compose restart`. Nothing else needs to change: the form, queue, progress, gallery and download all come from that file.
+
+- `fields`: what people fill in. Types: `image`, `video` (from the gallery, or also from the device with `pick: true`), `text`, `choice`, `seed`. `many: true` on an `image` or a `pick` video allows several files at once.
+- `needs`: model files that must be installed, written as `need('name', ...)` with the short names from `config/models.json`; `model('name')` gives the file name. If one is missing, the feature says so and stays off.
+- `reuse`: optional button text, such as "Edit it", shown on finished pictures to send them to this feature.
+- `build(p, n)`: returns the ComfyUI workflow. `p` holds the answers and `n(type, inputs)` makes a node. ComfyUI's *Export (API)* shows the nodes and inputs of an existing workflow.
+- `kind: 'video'` and `timeoutMin: 60` suit slow video jobs. `tests/flows/video-check.js` is a tiny working video example.
+
+## Add detail to my words
+An Off/On choice, on by default, in every feature except "Bring a photo to life", which always uses it. A second model rewrites a short, plain request as a full description, looking at the picture if there is one, which adds about 15 to 30 seconds. The instructions it follows are the text files in `config/helper`. Changes apply to the next request.
+
+**Improve my words** does the same thing on request: it puts the detailed version in the box so you can read, change or undo it first, and then turns the automatic step off. It looks at the first file if you picked several, and it cannot run while something else is being made. Its answer goes through the prompt check too. In a flow file, `helper` turns the button on.
+
+## Change settings without code
+Everything is in the `config` folder. Open the files in Notepad.
+
+| File | What it is for | When it applies |
+|---|---|---|
+| `settings.json` | Files at once, upload size, how long results wait | After `docker compose restart` |
+| `models.json` | The model file behind each short name, its folder and its download address. Change it once and every feature follows. `get-models.bat` downloads what is missing | After `docker compose restart` |
+| `helper/*.txt` | What the prompt helper is told, one file per kind of job | The next request |
+| `rules.json` | Your own blocked words | The next request |
+
+A mistake in `settings.json` or `models.json` stops the start and says which line to fix in `docker compose logs`.
+
+## Where the code is
+- `flows/`: one file per feature. `lib/wan.js` and `lib/detail.js` hold what several features share.
+- `server.js` starts everything. In `lib/`: `api.js` answers the browser, `queue.js` runs the jobs, `comfy.js` talks to ComfyUI, `auth.js` is sign-in, `uploads.js` and `params.js` check what comes in, `config.js` reads the settings.
+- `public/js/`: the browser part, with one file per page in `pages/`.
+- `tests/`: `node tests/safety.mjs` needs nothing; the others need ComfyUI running.
+
+## Your own rules
+Open `config/rules.json` in Notepad and add words or phrases in quotes, separated by commas. They apply to the next request, with no restart.
+
+- `blockEverywhere`: refused in every feature.
+- `blockInPhotos`: refused only when a photo is used.
+- `message`: what people see.
+
+These add to the built-in rules in `lib/safety.js`. Capitals do not matter, and only whole words count: "gun" does not block "gunmetal". If the file has a mistake, the last good rules stay in use and the mistake shows in `docker compose logs`.
+
+## More computers
+Put several ComfyUI addresses in `PIP_COMFY`, separated by commas. Each one takes the next waiting job.
+
+## Sharing on your network
+`PIP_BIND` in `.env` controls this: `0.0.0.0` shares it, `127.0.0.1` keeps it on this laptop. Run `docker compose up -d` after changing it.
+
+Windows Firewall has two rules named "Pip Studio": one allows port 8500 from the local network on private networks, the other blocks it on public ones. Never forward the port on your router: traffic is plain HTTP.
+
+To remove the rules, run this in PowerShell as administrator: `Remove-NetFirewallRule -Name 'PipStudio-*'`

@@ -1,0 +1,25 @@
+# Pip Studio runs in Docker. ComfyUI keeps running on Windows, where the GPU works.
+# PIP_BIND decides who can open it: 127.0.0.1 = this laptop only.
+name: pip-studio
+services:
+  studio:
+    build: .
+    image: pip-studio
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${PIP_BIND:-127.0.0.1}:8500:8500"
+    environment:
+      PIP_BIND: "${PIP_BIND:-127.0.0.1}"
+      PIP_COMFY: "http://host.docker.internal:8188"
+    volumes:
+      - data:/data
+      - ./flows:/app/flows:ro
+      - ./config:/app/config:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+volumes:
+  data:

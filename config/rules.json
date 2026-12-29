@@ -1,0 +1,6 @@
+{
+  "help": "Add your own blocked words or phrases inside the [ ] lists, in quotes, separated by commas. Example: [\"gun\", \"company logo\"]. Save the file and it applies to the next request.",
+  "blockEverywhere": [],
+  "blockInPhotos": [],
+  "message": "That is not allowed here. Try something different."
+}
