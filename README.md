@@ -4,6 +4,26 @@ Edit and create photos and videos on your own computer, from any phone or laptop
 
 It is a phone-friendly dashboard for ComfyUI. The dashboard runs in Docker; ComfyUI runs on Windows, where the GPU works.
 
+![OwnFrame on a phone: home, picking what to do with a photo, the Telugu voice-over and the chat](docs/phone.webp)
+
+<details><summary>On a computer</summary>
+
+![OwnFrame on a computer](docs/desktop.webp)
+</details>
+
+## What it does
+
+| | |
+|---|---|
+| **Edit a photo** with plain words, even using something from a second photo | ![A cabin from a second photo placed behind a runner](docs/second-photo.webp) |
+| **Restore a photo** that is blurry, pixelated or old | ![A blurry portrait and its restored version](docs/restore.webp) |
+| **Bring a photo to life:** blinks, a smile, or a runner who keeps running | ![A portrait that slowly starts to smile](docs/bring-to-life.webp) |
+| **Edit a video** with plain words | ![A lake video turned into a snowy evening](docs/edit-video.webp) |
+
+It also makes pictures from words, turns photos into videos, extends and enhances videos, adds Telugu voice-overs, and has a chat for ideas and prompts.
+
+These are real results from an 8 GB laptop graphics card, only cropped and scaled down to fit here. The people in them are not real: OwnFrame made them.
+
 ## Install on a new computer
 You need Windows 11, an NVIDIA graphics card with at least 8 GB, about 190 GB of free space and [Git](https://git-scm.com). Then, in PowerShell:
 

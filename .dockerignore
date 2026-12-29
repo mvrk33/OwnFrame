@@ -6,3 +6,4 @@ logs
 scripts
 *.bat
 .env
+docs
