@@ -4,7 +4,7 @@
 import { model, need } from '../lib/config.js';
 import { addDetail, detailField, detailNeeds } from '../lib/detail.js';
 
-const GUIDE = ['edit-photo', 'edit-photo-realism']; // files in config/helper
+const GUIDE = ['edit-photo', 'edit-photo-realism']; // sections of config/prompts.md
 
 export default {
   id: 'edit-photo',

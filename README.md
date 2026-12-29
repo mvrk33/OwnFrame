@@ -90,7 +90,7 @@ Someone in a photo says your words in Telugu, for up to 12 seconds. It needs the
 - A small star badge in the corner marks the video as AI-made. The picture is `lib/ai-label.svg`. When you post it, also use the AI label of that site.
 
 ## Chat
-Ask Pip anything: ideas, captions, prompts, words to speak, code or everyday questions, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is in `config/helper/chat.txt`.
+Ask Pip anything: ideas, captions, prompts, words to speak, code or everyday questions, in English, Telugu or Tinglish, with a photo if you like. Prompts and spoken words in an answer get buttons that open the right feature. The conversation is kept only in that browser. It uses the same graphics card, so it cannot answer while something is being made. What Pip is told is under `chat` in `config/prompts.md`.
 
 ## Versions, restoring and enhancing
 - **How many versions?** makes 2 or 4 results from the same words, so you can keep the best. Files times versions can be at most 20.
@@ -116,7 +116,7 @@ Copy a file in `flows/`, change it, then run `docker compose restart`. Nothing e
 - `kind: 'video'` and `timeoutMin: 60` suit slow video jobs. `tests/flows/video-check.js` is a tiny working video example.
 
 ## Add detail to my words
-An Off/On choice, on by default, in every feature except "Bring a photo to life", which always uses it. A second model rewrites a short, plain request as a full description, looking at the picture if there is one, which adds about 15 to 30 seconds. The instructions it follows are the text files in `config/helper`. Changes apply to the next request.
+An Off/On choice, on by default, in every feature except "Bring a photo to life", which always uses it. A second model rewrites a short, plain request as a full description, looking at the picture if there is one, which adds about 15 to 30 seconds. Its instructions are in `config/prompts.md`. Changes apply to the next request.
 
 **Improve my words** does the same thing on request: it puts the detailed version in the box so you can read, change or undo it first, and then turns the automatic step off. It looks at the first file if you picked several, and it cannot run while something else is being made. Its answer goes through the prompt check too. In a flow file, `helper` turns the button on.
 
@@ -127,7 +127,7 @@ Everything is in the `config` folder. Open the files in Notepad.
 |---|---|---|
 | `settings.json` | Files at once, upload size, how long results wait | After `docker compose restart` |
 | `models.json` | The model file behind each short name, its folder and its download address. Change it once and every feature follows. `get-models.bat` downloads what is missing | After `docker compose restart` |
-| `helper/*.txt` | What the prompt helper is told, one file per kind of job | The next request |
+| `prompts.md` | Every prompt in one file: what the helper, the chat and the video models are told, one section each | The next request |
 | `rules.json` | Your own blocked words | The next request |
 
 A mistake in `settings.json` or `models.json` stops the start and says which line to fix in `docker compose logs`.

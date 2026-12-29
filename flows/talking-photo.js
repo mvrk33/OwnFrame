@@ -1,12 +1,11 @@
 // A photo that speaks Telugu: Maya 2 speaks the words, then InfiniteTalk (on Wan 2.1 14B, 6 quick steps) moves the face to them.
 // Settings follow ComfyUI's video_wan2_1_infinitetalk template. lib/queue.js makes the speech first and passes it on as
 // p.speech (an audio file) with p.seconds (its length), and p.label (the small star badge that marks it as AI-made).
-import { model, need } from '../lib/config.js';
+import { model, need, prompts } from '../lib/config.js';
 import { teluguHelper, voiceFields } from '../lib/telugu.js';
 import { saveVideo } from '../lib/wan.js';
 
 const FPS = 25; const LONGEST = 81; const OVERLAP = 9; const SPARE = 8; // the model makes up to 81 frames at a time and carries on from the last 9
-const HOW = { excited: 'excited and lively', laughs: 'laughing and happy', whispers: 'whispering softly', sighs: 'sighing, thoughtful', sad: 'sad and quiet' };
 const whole = (frames) => Math.min(LONGEST, Math.ceil((frames - 1) / 4) * 4 + 1); // lengths must be 4 times something plus 1
 
 export default {
@@ -49,7 +48,7 @@ export default {
       heard: n('AudioEncoderEncode', { audio_encoder: ['ears', 0], audio: ['speech', 0] }),
       clip: n('CLIPLoader', { clip_name: model('videoText'), type: 'wan', device: 'default' }),
       vae: n('VAELoader', { vae_name: model('videoVae') }),
-      words: n('CLIPTextEncode', { clip: ['clip', 0], text: `The person looks at the camera and talks, ${HOW[p.mood] ?? 'relaxed and friendly'}. Natural blinking, small head movements, clear lip movements. The camera stays still.` }),
+      words: n('CLIPTextEncode', { clip: ['clip', 0], text: prompts('talking-photo').replace('{how}', prompts(`talking-photo-${p.mood || 'normal'}`)) }),
       avoid: n('ConditioningZeroOut', { conditioning: ['words', 0] }),
       unet: n('UNETLoader', { unet_name: model('talk'), weight_dtype: 'default' }),
       quick: n('LoraLoaderModelOnly', { model: ['unet', 0], lora_name: model('talkLora'), strength_model: 1 }),

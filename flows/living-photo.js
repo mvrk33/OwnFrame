@@ -1,13 +1,8 @@
 // A still photo -> the moment it was taken, moving. Same models as "Photo to video", but nobody has to describe
 // the movement: the prompt helper looks at the photo and works out what would happen next.
+import { prompts } from '../lib/config.js';
 import { clipFromPhoto, lengthField, qualityField, videoNeeds, videoWeights } from '../lib/wan.js';
 import { addDetail, detailNeeds } from '../lib/detail.js';
-
-const MOODS = {
-  auto: 'Bring this photo to life. If something is happening, carry it on; if people are posing, keep the pose with natural breathing, blinking and tiny movements.',
-  smile: 'The person looks into the camera, blinks naturally and slowly breaks into a warm, genuine smile. The pose stays the same.',
-  action: 'Carry on the action in this photo at full, natural speed, with realistic body mechanics.',
-};
 
 export default {
   id: 'living-photo',
@@ -37,7 +32,7 @@ export default {
     { name: 'seed', type: 'seed', label: 'Seed', advanced: true },
   ],
   build: (given, n) => {
-    const { p, extra } = addDetail({ ...given, detail: 'on', prompt: `${MOODS[given.mood]} ${given.prompt}`.trim() }, n, ['scaled', 0], ['living-photo']);
+    const { p, extra } = addDetail({ ...given, detail: 'on', prompt: `${prompts(`living-photo-${given.mood}`)} ${given.prompt}`.trim() }, n, ['scaled', 0], ['living-photo']);
     return clipFromPhoto(p, n, extra);
   },
 };

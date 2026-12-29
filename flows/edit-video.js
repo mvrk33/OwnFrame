@@ -1,10 +1,8 @@
 // Edit a video by instruction, using Bernini-R (built on Wan 2.2 14B) with its 6-step add-on.
 // Same graph and settings as ComfyUI's video_bernini_r_video_editing template, at a smaller size for 8 GB graphics cards.
-import { model, need } from '../lib/config.js';
-import { AVOID, saveVideo } from '../lib/wan.js';
+import { model, need, prompts } from '../lib/config.js';
+import { saveVideo } from '../lib/wan.js';
 import { addDetail, detailField, detailNeeds } from '../lib/detail.js';
-
-const TASK = 'You are a helpful assistant specialized in video editing.'; // the model was trained with this line in front
 
 export default {
   id: 'edit-video',
@@ -51,9 +49,9 @@ export default {
       ...extra,
       clip: n('CLIPLoader', { clip_name: model('videoText'), type: 'wan', device: 'default' }),
       vae: n('VAELoader', { vae_name: model('videoVae') }),
-      asked: n('StringConcatenate', { string_a: TASK, string_b: p.prompt, delimiter: ' ' }),
+      asked: n('StringConcatenate', { string_a: prompts('edit-video-task'), string_b: p.prompt, delimiter: ' ' }),
       words: n('CLIPTextEncode', { clip: ['clip', 0], text: ['asked', 0] }),
-      avoid: n('CLIPTextEncode', { clip: ['clip', 0], text: AVOID }),
+      avoid: n('CLIPTextEncode', { clip: ['clip', 0], text: prompts('video-avoid') }),
       scene: n('BerniniConditioning', { positive: ['words', 0], negative: ['avoid', 0], vae: ['vae', 0], source_video: ['scaled', 0], width: ['dims', 0], height: ['dims', 1], length: ['dims', 2], batch_size: 1, ref_max_size: 848 }),
       high: n('UNETLoader', { unet_name: model('videoEditHigh'), weight_dtype: 'default' }),
       highQuick: quick('high', 3),

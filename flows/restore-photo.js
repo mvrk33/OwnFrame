@@ -1,6 +1,6 @@
 // Repairs and enlarges a photo. "Faithful" is SeedVR2 alone, as in ComfyUI's SeedVR2 template, which stays close to what is there.
 // "Rebuild" first lets the photo editor repaint what is missing, then enlarges that.
-import { instructions, model, need } from '../lib/config.js';
+import { model, need, prompts } from '../lib/config.js';
 
 export default {
   id: 'restore-photo',
@@ -29,7 +29,7 @@ export default {
         unet: n('UNETLoader', { unet_name: model('photoEditor'), weight_dtype: 'default' }),
         clip: n('CLIPLoader', { clip_name: model('photoEditorText'), type: 'flux3', device: 'default' }),
         vae: n('VAELoader', { vae_name: model('fluxVae') }),
-        words: n('CLIPTextEncode', { clip: ['clip', 0], text: `${instructions(['restore-photo'])} ${p.prompt}`.trim() }),
+        words: n('CLIPTextEncode', { clip: ['clip', 0], text: `${prompts('restore-photo')} ${p.prompt}`.trim() }),
         zero: n('ConditioningZeroOut', { conditioning: ['words', 0] }),
         ref: n('ReferenceMultiLatent', { positive: ['words', 0], negative: ['zero', 0], vae: ['vae', 0], resolution: 'resize', 'resolution.megapixels': 1, 'images.image0': ['photo', 0] }),
         repaint: n('KSampler', { model: ['unet', 0], positive: ['ref', 0], negative: ['ref', 1], latent_image: ['ref', 2], seed: p.seed, steps: 16, cfg: 1, sampler_name: 'euler', scheduler: 'simple', denoise: 1 }),
